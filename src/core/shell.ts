@@ -8,7 +8,7 @@ export type Runner = (args: string[]) => Promise<string>;
  * @return Standard output produced by the executed process.
  * @throws RunnerError If the process exits with a non-zero exit code.
  */
-export async function runner(args: string[]): Promise<string> {
+export async function shell(args: string[]): Promise<string> {
 	const proc = Bun.spawn(args, {
 		stdout: 'pipe',
 		stderr: 'pipe',

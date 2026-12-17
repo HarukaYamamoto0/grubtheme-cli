@@ -13,6 +13,3 @@ export type VideoResolution = `${number}x${number}` | 'auto';
  * Matches strings in the form `/dev/loopN`, where `N` is a numeric value.
  */
 export type Device = `/dev/loop${number}`;
-
-export type CommandResult<T> =
-	{ success: true; data: T } | { success: false; error: { code: string; message: string } };

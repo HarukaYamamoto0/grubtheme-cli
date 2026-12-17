@@ -14,16 +14,12 @@ export const APP_PATHS = envPaths(APP_NAME, {
 export const DATA_DIR = APP_PATHS.data;
 export const TEMP_DIR = APP_PATHS.temp;
 // export const CONFIG_DIR = APP_PATHS.config;
-// export const CACHE_DIR = APP_PATHS.cache;
+export const CACHE_DIR = APP_PATHS.cache;
 // export const LOG_DIR = APP_PATHS.log;
 
-export const DEFAULT_IMG_FOLDER = join(DATA_DIR, 'images');
-export const DEFAULT_IMG_FILENAME = 'preview.img';
-export const DEFAULT_IMG_PATH = join(DEFAULT_IMG_FOLDER, DEFAULT_IMG_FILENAME);
+export const DEFAULT_ISO_IMAGE_FOLDER = join(TEMP_DIR, 'iso');
+export const DEFAULT_ISO_FILENAME = 'grubtheme-preview.iso';
+export const DEFAULT_ISO_IMAGE_PATH = join(DATA_DIR, DEFAULT_ISO_FILENAME);
 
-/* Paths relative to the filesystem inside the disk image */
-
-export const MOUNT_POINT_FOLDER = '/mnt/grub-qemu-mounted';
-export const GUEST_GRUB_DIR_PATH = join(MOUNT_POINT_FOLDER, 'boot', 'grub');
-export const GUEST_THEME_DIR_PATH = join(GUEST_GRUB_DIR_PATH, 'themes', 'current-theme');
-export const GUEST_CONFIG_FILE_PATH = join(GUEST_GRUB_DIR_PATH, 'grub.cfg');
+export const CACHE_SESSION_DIR_PATH = join(CACHE_DIR, 'session-dir');
+export const CACHED_CONFIG_FILE_PATH = join(CACHE_SESSION_DIR_PATH, 'session.cfg');

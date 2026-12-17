@@ -78,22 +78,8 @@ test.
 
 ## How It Works
 
-The underlying implementation is relatively straightforward. It follows this sequence of operations:
+![](./.github/assets/vvfat.png)
 
-1. Create a base disk image in `RAW` format.
-2. Create a partition table and a bootable partition.
-3. Attach the disk image to a loop device.
-4. Format the partition with an EXT2 filesystem.
-5. Mount the filesystem at `/mnt/grub-qemu-mounted`.
-    - Install GRUB2.
-    - Configure the `grub.cfg` file.
-    - Copy the theme into the disk image.
-6. Unmount the filesystem.
-7. Detach the loop device.
-8. Launch QEMU using the prepared disk image as its virtual disk.
-
-In other words, the project brings together several system-level components and orchestrates them to provide a simple
-way to test GRUB2 themes.
 
 ## Contributing
 
