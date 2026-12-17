@@ -6,10 +6,3 @@
  * to be selected automatically.
  */
 export type VideoResolution = `${number}x${number}` | 'auto';
-
-/**
- * Represents a Linux loop block device path.
- *
- * Matches strings in the form `/dev/loopN`, where `N` is a numeric value.
- */
-export type Device = `/dev/loop${number}`;
