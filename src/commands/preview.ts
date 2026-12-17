@@ -13,14 +13,14 @@ export const previewCommand = program
 	.command('preview')
 	.description('use QEMU to boot a minimal VM in order to test a GRUB theme')
 	.argument('<path>', 'path to theme')
-	.option('-i, --image <path>', 'path to a prepared disk image ready for use with QEMU')
+	.option('-i, --iso <path>', 'path to a prepared disk image ready for use with QEMU')
 	.option('-c, --config <config>', 'path to a custom grub.cfg file')
 	.option('-r, --resolution <resolution>', 'resolution supported by the QEMU video adapter')
 	.option('-v, --verbose', 'enable verbose logging', false)
 	.action(previewCommandAction);
 
 export interface PreviewOptions {
-	image?: string;
+	iso?: string;
 	config?: string;
 	resolution?: VideoResolution;
 	verbose: false;
@@ -30,7 +30,7 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 	const log = new Logger(`command:${previewCommand.name()}`, options.verbose);
 
 	const themeDir = expandPath(path);
-	const imagePath = normalizeOptionPath(DEFAULT_ISO_IMAGE_PATH, options.image);
+	const imagePath = normalizeOptionPath(DEFAULT_ISO_IMAGE_PATH, options.iso);
 	const config = options.config ? expandPath(options.config) : undefined;
 	const resolution = options.resolution;
 

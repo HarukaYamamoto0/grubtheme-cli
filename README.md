@@ -17,51 +17,35 @@ as [grubtheme](https://www.npmjs.com/package/grubtheme).
 
 ### System Dependencies
 
-The project relies on several system utilities to create and manage disk images, install GRUB2, and run virtual
-machines. These dependencies must be installed separately, regardless of which distribution method you choose.
+The project relies on several system utilities to create disk images and run virtual machines. Some of these
+dependencies may already be installed by default, while others must be installed separately, regardless of the
+chosen distribution method.
 
-On Debian-based distributions, such as Ubuntu and Linux Mint, you can install all required dependencies using:
+On Debian-based distributions, such as Ubuntu and Linux Mint, you can install the required dependencies using:
 
 ```shell
-sudo apt install \
-  qemu-system-x86 qemu-utils \
-  parted util-linux mount e2fsprogs \
-  grub-pc-bin grub2-common
+sudo apt install qemu-system-x86 grub-mkrescue xorriso
 ```
 
 These packages provide the following components:
 
-| Package           | Purpose                                                         |
-|-------------------|-----------------------------------------------------------------|
-| `qemu-system-x86` | Runs the virtual machine.                                       |
-| `qemu-utils`      | Creates and manages disk images using `qemu-img`.               |
-| `parted`          | Creates the partition table and bootable partition.             |
-| `util-linux`      | Provides `losetup` for managing loop devices.                   |
-| `mount`           | Provides the utilities for mounting and unmounting filesystems. |
-| `e2fsprogs`       | Formats partitions with the EXT2 filesystem.                    |
-| `grub-pc-bin`     | Provides the GRUB2 BIOS bootloader components.                  |
-| `grub2-common`    | Provides GRUB2 utilities, including `grub-install`.             |
-
-> [!IMPORTANT]
-> The current implementation supports Linux only. Preparing disk images requires elevated privileges to manage loop
-> devices, mount filesystems, and install GRUB2.
+| Component         | Purpose                      |
+|-------------------|------------------------------|
+| `qemu-system-x86` | Runs the virtual machine.    |
+| `grub-mkrescue`   | Creates bootable ISO images. |
+| `xorriso`         | `grub-mkrescue` dependency   |
 
 ## Usage
 
-First, you need to create a disk image that QEMU will use.
+First, you need the ISO image used by the CLI. You can generate it using the command below or, if you are running
+on a system such as Windows, download a prebuilt ISO image from the
+[GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases) page.
 
 ```shell
-grubtheme image create
+grubtheme prepare
 ```
 
-This creates a disk image at `~/.local/share/grubtheme/images/preview.img`.
-
-Next, you need to prepare the image by creating the necessary partitions, formatting the filesystem, and installing
-GRUB2.
-
-```shell
-grubtheme image prepare
-```
+This creates an ISO image at `~/.local/share/grubtheme/grubtheme-preview.iso`.
 
 Now, launch QEMU by specifying the directory containing your GRUB2 theme. You can also optionally specify the screen
 resolution that GRUB will use.
@@ -69,6 +53,9 @@ resolution that GRUB will use.
 ```shell
 grubtheme preview ~/Downloads/Stardew-Valley --resolution 1280x720
 ```
+
+> If you are running on a non-Linux system, you will need to specify the `--iso path/to/iso` option to tell the CLI
+> where to find the downloaded ISO image.
 
 This launches QEMU and boots directly into GRUB, allowing you to preview and test your themes without rebooting your
 computer.
@@ -78,8 +65,7 @@ test.
 
 ## How It Works
 
-![](./.github/assets/vvfat.png)
-
+The underlying architecture and implementation details are documented in [how-it-works.md](./how-it-works.md).
 
 ## Contributing
 
@@ -88,16 +74,7 @@ Contributions are always welcome!
 Even if the project appears inactive from time to time, as long as I'm still around, I'll gladly review any issues or
 pull requests you open.
 
-At the moment, I have two main goals for the project.
-
-The first is to develop a filesystem driver capable of reading and writing directly to the disk image, eliminating the
-need for mounting filesystems and managing loop devices. This would also make it possible to eventually port the project
-to Windows and macOS, although implementing such a driver is considerably more complex.
-
-The second is to improve error handling throughout the project. I want to ensure that unexpected failures and specific
-edge cases are handled properly, with clear and meaningful error messages instead of obscure system-level errors.
-
-Sure, it might seem a bit complex. There are several TODO comments scattered throughout the codebase, most of which
+There are several TODO comments scattered throughout the codebase, most of which
 cover fairly small, well-defined tasks. You could start with those if you'd like.
 
 ## Known Issues
