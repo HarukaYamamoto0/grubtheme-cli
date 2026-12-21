@@ -7,6 +7,8 @@ import { Logger } from '../structures/Logger';
 import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
 import { stdoutWrite } from '../helpers/iolog';
 import { runMkRescue } from '../core/runners/runMkRescue';
+import { extractGrubModules } from '../helpers/extractGrubModules';
+import { runScriptCheck } from '../core/runners/runScriptCheck';
 
 export const prepareCommand = program
 	.command('prepare')
@@ -43,22 +45,24 @@ export async function prepareCommandAction(options: PrepareOptions): Promise<voi
 			cpSync(sourceDir, TEMP_ISO_FOLDER, { recursive: true, force: true });
 		}
 
+		const grubConfigFile = Bun.file(tmpConfigFilePath);
+
+		log.trace(`validating the configuration file path`);
+		if (!(await grubConfigFile.exists())) {
+			log.error(`invalid configuration file path. Falling back to the default configuration...`);
+			await createGrubConfigFile({ output: tmpConfigFilePath });
+		}
+
+		log.trace('checking config file syntax');
+		await runScriptCheck(tmpConfigFilePath);
+
+		log.trace('preloading modules');
+		const grubConfigContent = await grubConfigFile.text();
+		const modules = extractGrubModules(grubConfigContent);
+		log.debug(`modules successfully loaded: ${modules.join(', ')}`);
+
 		log.trace(`creating the ISO image in ${tmpIsoFilePath}`);
-		await runMkRescue(sourceDir, tmpIsoFilePath, [
-			'part_msdos',
-			'fat',
-			'iso9660',
-			'search_fs_file',
-			'serial',
-			'all_video',
-			'gfxterm',
-			'gfxmenu',
-			'png',
-			'jpeg',
-			'tga',
-			'font',
-			'regexp',
-		]);
+		await runMkRescue(sourceDir, tmpIsoFilePath, modules);
 
 		log.trace(`copying the ISO image from ${tmpIsoFilePath} to ${outputFile}`);
 		copyFileSync(tmpIsoFilePath, outputFile);
