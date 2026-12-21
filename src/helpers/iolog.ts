@@ -1,5 +1,3 @@
-export type loggerFun = (content: Uint8Array | string, newLine?: boolean) => void;
-
 /**
  * Writes content to the standard error stream, optionally appending a newline.
  *
