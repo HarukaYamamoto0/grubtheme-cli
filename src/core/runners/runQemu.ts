@@ -1,13 +1,5 @@
 import { shell } from '../shell';
 
-export interface QEMUOptions {
-	image: string;
-	memory?: string;
-	display?: string;
-	devices?: BlockDevice[];
-	serialOutputPath?: string;
-}
-
 export type BlockDeviceDriver = 'vvfat';
 
 export interface BlockDevice {
@@ -17,16 +9,44 @@ export interface BlockDevice {
 	readOnly: boolean;
 }
 
+export type QEMUAccelerator = 'kvm' | 'tcg';
+
+export interface QEMUOptions {
+	image: string;
+	memory?: string;
+	display?: string;
+	devices?: BlockDevice[];
+	serialOutputPath?: string;
+	accelerators?: QEMUAccelerator[];
+}
+
 export async function runQemu(options: QEMUOptions): Promise<void> {
 	const args: string[] = ['qemu-system-x86_64'];
 
+	// CPU acceleration
+	for (const accelerator of options.accelerators ?? ['kvm', 'tcg']) {
+		args.push('-accel', accelerator);
+	}
+
+	// Hardware configuration
+	args.push('-smp', '1'); // GRUB does not benefit from multiple cores
+	args.push('-m', options.memory ?? '256M');
+	args.push('-nic', 'none');
+	args.push('-parallel', 'none');
+
+	// Display configuration
 	args.push('-display', options.display ?? 'gtk,full-screen=on,zoom-to-fit=on,show-menubar=on,grab-on-hover=on');
-	args.push('-m', options.memory ?? '128M');
+
+	// Boot configuration
 	args.push('-cdrom', options.image);
 	args.push('-boot', 'order=d');
 
-	if (options.serialOutputPath) args.push('-serial', `file:${options.serialOutputPath}`);
+	// Serial output
+	if (options.serialOutputPath) {
+		args.push('-serial', `file:${options.serialOutputPath}`);
+	}
 
+	// Block devices
 	for (const device of options.devices ?? []) {
 		const blockDevice = JSON.stringify({
 			driver: device.driver,
