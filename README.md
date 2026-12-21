@@ -24,16 +24,8 @@ chosen distribution method.
 On Debian-based distributions, such as Ubuntu and Linux Mint, you can install the required dependencies using:
 
 ```shell
-sudo apt install qemu-system-x86 grub-mkrescue xorriso
+sudo apt install qemu-system-x86 qemu-system-gui grub-common grub-pc-bin xorriso
 ```
-
-These packages provide the following components:
-
-| Component         | Purpose                      |
-|-------------------|------------------------------|
-| `qemu-system-x86` | Runs the virtual machine.    |
-| `grub-mkrescue`   | Creates bootable ISO images. |
-| `xorriso`         | `grub-mkrescue` dependency   |
 
 ## Usage
 

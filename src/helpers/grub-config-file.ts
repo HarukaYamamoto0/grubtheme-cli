@@ -11,7 +11,7 @@ export async function createGrubConfigFile(params: {
 	if (params?.content) newContent = params.content;
 	if (params?.resolution) newContent = changeResolution(grubCfgRaw, params.resolution);
 
-	await Bun.write(params.output, newContent);
+	await Bun.write(params.output, newContent, { createPath: true });
 
 	return params.output;
 }

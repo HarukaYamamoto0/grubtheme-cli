@@ -17,9 +17,8 @@ export const TEMP_DIR = APP_PATHS.temp;
 export const CACHE_DIR = APP_PATHS.cache;
 // export const LOG_DIR = APP_PATHS.log;
 
-export const DEFAULT_ISO_IMAGE_FOLDER = join(TEMP_DIR, 'iso');
-export const DEFAULT_ISO_FILENAME = 'grubtheme-preview.iso';
-export const DEFAULT_ISO_IMAGE_PATH = join(DATA_DIR, DEFAULT_ISO_FILENAME);
+export const TEMP_ISO_FOLDER = join(TEMP_DIR, 'iso');
+export const DEFAULT_ISO_PATH = join(DATA_DIR, 'grubtheme-preview.iso');
 
-export const CACHE_SESSION_DIR_PATH = join(CACHE_DIR, 'session-dir');
-export const CACHED_CONFIG_FILE_PATH = join(CACHE_SESSION_DIR_PATH, 'session.cfg');
+export const SESSION_FOLDER_PATH = join(CACHE_DIR, 'session-dir');
+export const SESSION_FILE_PATH = join(SESSION_FOLDER_PATH, 'session.cfg');
