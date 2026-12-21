@@ -5,6 +5,7 @@ export interface QEMUOptions {
 	memory?: string;
 	display?: string;
 	devices?: BlockDevice[];
+	serialOutputPath?: string;
 }
 
 export type BlockDeviceDriver = 'vvfat';
@@ -23,17 +24,18 @@ export async function runQemu(options: QEMUOptions): Promise<void> {
 	args.push('-m', options.memory ?? '128M');
 	args.push('-cdrom', options.image);
 	args.push('-boot', 'order=d');
-	args.push('-serial', 'file:/tmp/grubtheme-debug.log');
+
+	if (options.serialOutputPath) args.push('-serial', `file:${options.serialOutputPath}`);
 
 	for (const device of options.devices ?? []) {
-		const blockdev = JSON.stringify({
+		const blockDevice = JSON.stringify({
 			driver: device.driver,
 			'node-name': device.nodeName,
 			dir: device.directory,
 			'read-only': device.readOnly,
 		});
 
-		args.push('-blockdev', blockdev, '-device', `virtio-blk-pci,drive=${device.nodeName}`);
+		args.push('-blockdev', blockDevice, '-device', `virtio-blk-pci,drive=${device.nodeName}`);
 	}
 
 	await shell(args);

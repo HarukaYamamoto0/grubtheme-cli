@@ -2,7 +2,7 @@ import { program } from 'commander';
 import { expandPath } from '../helpers/expandPath';
 import type { VideoResolution } from '../types';
 import { type BlockDevice, runQemu } from '../core/runners/runQemu';
-import { SESSION_FOLDER_PATH, SESSION_FILE_PATH, DEFAULT_ISO_PATH } from '../constants';
+import { SESSION_FOLDER_PATH, SESSION_FILE_PATH, DEFAULT_ISO_PATH, DEFAULT_SERIAL_OUTPUT_PATH } from '../constants';
 import { Logger } from '../structures/Logger';
 import { stdoutWrite } from '../helpers/iolog';
 import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
@@ -17,6 +17,7 @@ export const previewCommand = program
 	.option('-i, --iso <path>', 'path to a prepared disk image ready for use with QEMU')
 	.option('-c, --config <config>', 'path to a custom grub.cfg file')
 	.option('-r, --resolution <resolution>', 'resolution supported by the QEMU video adapter')
+	.option('-s, --serial <path>', 'path to the QEMU serial output file', DEFAULT_SERIAL_OUTPUT_PATH)
 	.option('-v, --verbose', 'enable verbose logging', false)
 	.action(previewCommandAction);
 
@@ -24,6 +25,7 @@ export interface PreviewOptions {
 	iso?: string;
 	config?: string;
 	resolution?: VideoResolution;
+	serial: string;
 	verbose: false;
 }
 
@@ -35,11 +37,13 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 	const imagePath = normalizeOptionPath(DEFAULT_ISO_PATH, options.iso);
 	const config = options.config ? expandPath(options.config) : undefined;
 	const resolution = options.resolution;
+	const serialOutputPath = normalizeOptionPath(DEFAULT_SERIAL_OUTPUT_PATH, options.serial);
 
 	log.debug(`resolved theme dir ${themeDir}`);
 	log.debug(`resolved image path ${imagePath}`);
 	log.debug(`resolved config ${config}`);
 	log.debug(`resolved resolution ${resolution}`);
+	log.debug(`resolved serial output path ${serialOutputPath}`);
 
 	try {
 		log.trace(`creating a session directory at ${SESSION_FOLDER_PATH}`);
@@ -103,6 +107,7 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 		await runQemu({
 			image: imagePath,
 			devices: blockDevices,
+			serialOutputPath: serialOutputPath,
 		});
 	} finally {
 		log.trace('removing temporary files used by the command');
