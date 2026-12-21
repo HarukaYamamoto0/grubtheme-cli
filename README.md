@@ -25,6 +25,10 @@ as [grubtheme](https://www.npmjs.com/package/grubtheme).
 | Bun             | `bun add -g grubtheme`     |
 | npm             | `npm install -g grubtheme` |
 
+> The npm package requires [Bun](https://bun.sh/?utm_source=chatgpt.com) to be installed, even when installed using npm,
+> as the CLI relies on Bun-specific runtime APIs. Alternatively, standalone binaries are available through GitHub
+> Releases and do not require a separate Bun installation.
+
 ### System Dependencies
 
 The project relies on several system utilities to create disk images and run virtual machines. Some of these
