@@ -3,10 +3,10 @@ import { copyFileSync, cpSync, rmSync } from 'node:fs';
 import { DEFAULT_ISO_PATH, TEMP_DIR, TEMP_ISO_FOLDER } from '../constants';
 import { join } from 'node:path';
 import { createGrubConfigFile } from '../helpers/grub-config-file';
-import { shell } from '../core/shell';
 import { Logger } from '../structures/Logger';
 import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
 import { stdoutWrite } from '../helpers/iolog';
+import { runMkRescue } from '../core/runners/runMkRescue';
 
 export const prepareCommand = program
 	.command('prepare')
@@ -44,7 +44,21 @@ export async function prepareCommandAction(options: PrepareOptions): Promise<voi
 		}
 
 		log.trace(`creating the ISO image in ${tmpIsoFilePath}`);
-		await shell(['grub-mkrescue', '-o', tmpIsoFilePath, sourceDir]);
+		await runMkRescue(sourceDir, tmpIsoFilePath, [
+			'part_msdos',
+			'fat',
+			'iso9660',
+			'search_fs_file',
+			'serial',
+			'all_video',
+			'gfxterm',
+			'gfxmenu',
+			'png',
+			'jpeg',
+			'tga',
+			'font',
+			'regexp',
+		]);
 
 		log.trace(`copying the ISO image from ${tmpIsoFilePath} to ${outputFile}`);
 		copyFileSync(tmpIsoFilePath, outputFile);
