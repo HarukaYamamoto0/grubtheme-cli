@@ -1,13 +1,23 @@
 > [!NOTE]
 > This project is still under development.
 
-A CLI tool that lets you test GRUB2 themes without having to reboot your computer. It uses QEMU to launch an extremely
-lightweight virtual machine, optimized to run smoothly even on low-end hardware.
+A lightweight CLI tool for testing GRUB2 themes without having to reboot your computer.
+
+Unlike conventional virtual machines that run an entire operating system, grubtheme-cli uses a minimal QEMU environment
+that boots directly into GRUB, avoiding the overhead of running a full operating system.
+
+## Performance
+
+In local testing, the preview environment starts and renders a theme in under one second while using approximately 86 MB
+of host memory.
+
+The preview environment is designed to minimize resource usage, making it suitable even for low-end hardware. Hardware
+acceleration is used when available, with a fallback to software emulation.
 
 ## Installation
 
 There are two distributions available: a compiled binary, which can be downloaded from
-the [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases) page, and a npm package published
+the [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases) page, and an npm package published
 as [grubtheme](https://www.npmjs.com/package/grubtheme).
 
 | Package Manager | Command                    |
