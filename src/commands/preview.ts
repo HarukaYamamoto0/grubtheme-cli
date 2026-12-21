@@ -46,6 +46,15 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 	log.debug(`resolved serial output path ${serialOutputPath}`);
 
 	try {
+		const imageExists = await Bun.file(imagePath).exists();
+		if (!imageExists) {
+			stdoutWrite(
+				"No ISO image found. If you're running Linux, use the prepare command to generate one." +
+					' Alternatively, download a prebuilt ISO image from GitHub Releases and specify its path using --iso path/to/iso.',
+			);
+			process.exit(1);
+		}
+
 		log.trace(`creating a session directory at ${SESSION_FOLDER_PATH}`);
 		mkdirSync(SESSION_FOLDER_PATH, { recursive: true });
 
