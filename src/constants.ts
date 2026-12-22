@@ -23,4 +23,4 @@ export const DEFAULT_ISO_PATH = join(DATA_DIR, 'grubtheme-preview.iso');
 export const SESSION_FOLDER_PATH = join(CACHE_DIR, 'session-dir');
 export const SESSION_FILE_PATH = join(SESSION_FOLDER_PATH, 'session.cfg');
 
-export const DEFAULT_SERIAL_OUTPUT_PATH = join(TEMP_DIR, 'qemu-serial.log');
+export const DEFAULT_SERIAL_OUTPUT_PATH = join(LOG_DIR, 'qemu-serial.log');

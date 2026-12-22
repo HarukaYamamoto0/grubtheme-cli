@@ -4,6 +4,8 @@ import { Command } from 'commander';
 import packageJson from '../package.json';
 import { previewCommand } from './commands/preview';
 import { prepareCommand } from './commands/prepare';
+import { createFolders } from './helpers/createFolders';
+import { CACHE_DIR, DATA_DIR, LOG_DIR, TEMP_DIR } from './constants';
 
 const program = new Command();
 
@@ -19,5 +21,8 @@ const epipe = (error: NodeJS.ErrnoException): void => {
 
 process.stdout.on('error', epipe);
 process.stderr.on('error', epipe);
+
+// some commands expect these folders to exist
+createFolders([DATA_DIR, TEMP_DIR, CACHE_DIR, LOG_DIR]);
 
 program.parse();
