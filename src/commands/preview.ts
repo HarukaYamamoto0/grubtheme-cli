@@ -90,8 +90,12 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 		log.trace(`writing the final configuration file to ${SESSION_FILE_PATH}`);
 		await configFile.write(content);
 
-		log.trace('checking session configuration syntax');
-		await runScriptCheck(SESSION_FILE_PATH);
+		if (Bun.which('grub-script-check')) {
+			log.trace('checking session configuration syntax');
+			await runScriptCheck(SESSION_FILE_PATH);
+		} else {
+			log.debug('skipping GRUB script validation: grub-script-check is unavailable');
+		}
 
 		log.trace('creating block devices');
 		const blockDevices: BlockDevice[] = [
