@@ -1,4 +1,6 @@
 import { shell } from '../shell';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 export type BlockDeviceDriver = 'vvfat';
 
@@ -30,9 +32,10 @@ export async function runQemu(options: QEMUOptions): Promise<void> {
 
 	// Hardware configuration
 	args.push('-smp', '1'); // GRUB does not benefit from multiple cores
-	args.push('-m', options.memory ?? '256M');
-	args.push('-nic', 'none');
-	args.push('-parallel', 'none');
+	args.push('-m', options.memory ?? '256M'); // he doesn't need more than that
+	args.push('-nic', 'none'); // removes the virtual network interface
+	args.push('-parallel', 'none'); // disables the parallel port
+	args.push('-monitor', 'none'); // disables the QEMU HMP monitor
 
 	// Display configuration
 	args.push('-display', options.display ?? 'gtk,full-screen=on,zoom-to-fit=on,show-menubar=on,grab-on-hover=on');
@@ -43,6 +46,7 @@ export async function runQemu(options: QEMUOptions): Promise<void> {
 
 	// Serial output
 	if (options.serialOutputPath) {
+		mkdirSync(dirname(options.serialOutputPath), { recursive: true });
 		args.push('-serial', `file:${options.serialOutputPath}`);
 	}
 
