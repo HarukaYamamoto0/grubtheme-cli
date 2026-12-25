@@ -38,7 +38,7 @@ export async function runQemu(options: QEMUOptions): Promise<void> {
 	args.push('-monitor', 'none'); // disables the QEMU HMP monitor
 
 	// Display configuration
-	args.push('-display', options.display ?? 'gtk,full-screen=on,zoom-to-fit=on,show-menubar=on,grab-on-hover=on');
+	args.push('-display', options.display ?? getDefaultDisplay());
 
 	// Boot configuration
 	args.push('-cdrom', options.image);
@@ -63,4 +63,20 @@ export async function runQemu(options: QEMUOptions): Promise<void> {
 	}
 
 	await shell(args);
+}
+
+/**
+ * Gets the default display configuration for the current platform.
+ *
+ * @return The default display configuration string.
+ */
+export function getDefaultDisplay(): string {
+	switch (process.platform) {
+		case 'linux':
+			return 'gtk,full-screen=on,zoom-to-fit=on,show-menubar=on,grab-on-hover=on';
+		case 'win32':
+			return 'sdl,full-screen=on';
+		default:
+			return 'default,full-screen=on';
+	}
 }
