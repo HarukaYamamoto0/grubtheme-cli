@@ -13,7 +13,7 @@
 		}
 	},
 	"bin": {
-		"grubtheme": "./dist/index.js"
+		"grubtheme": "dist/index.js"
 	},
 	"files": [
 		"dist",
