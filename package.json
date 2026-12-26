@@ -63,7 +63,7 @@
 		"url": "https://harukadev.com"
 	},
 	"license": "MIT",
-	"homepage": "https://github.com/HarukaYamamoto0/grubtheme-cli#readme",
+	"homepage": "https://github.com/HarukaYamamoto0/grubtheme-cli",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/HarukaYamamoto0/grubtheme-cli.git"

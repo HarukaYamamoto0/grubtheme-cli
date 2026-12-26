@@ -25,6 +25,10 @@ export interface PrepareOptions {
 }
 
 export async function prepareCommandAction(options: PrepareOptions): Promise<void> {
+	if (!Bun.which('grub-mkrescue')) {
+		throw new Error('grub-mkrescue is not installed');
+	}
+
 	const log = new Logger(`command:${prepareCommand.name()}`, options.verbose);
 
 	const sourceDir = normalizeOptionPath(TEMP_ISO_FOLDER, options.source);

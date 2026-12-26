@@ -8,7 +8,8 @@ import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
 import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { changeResolution } from '../helpers/grub-config-file';
 import { runScriptCheck } from '../core/runners/runScriptCheck';
-import { type BlockDevice } from '../core/buildQemuCommand';
+import { homepage } from '../../package.json' with { type: 'json' };
+import type { BlockDevice } from '../core/buildQemuCommand';
 import { runQemu } from '../core/runners/runQemu';
 
 export const previewCommand = program
@@ -31,6 +32,10 @@ export interface PreviewOptions {
 }
 
 export async function previewCommandAction(path: string, options: PreviewOptions): Promise<void> {
+	if (!Bun.which('qemu-system-x86_64')) {
+		throw new Error('QEMU is not installed');
+	}
+
 	const log = new Logger(`command:${previewCommand.name()}`, options.verbose);
 
 	log.trace('normalizing options');
@@ -47,12 +52,14 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 	log.debug(`resolved serial output path ${serialOutputPath}`);
 
 	try {
-		const imageExists = await Bun.file(imagePath).exists();
-		if (!imageExists) {
-			stdoutWrite(
-				"No ISO image found. If you're running Linux, use the prepare command to generate one." +
-					' Alternatively, download a prebuilt ISO image from GitHub Releases and specify its path using --iso path/to/iso.',
+		if (!(await Bun.file(imagePath).exists())) {
+			log.error(
+				`ISO image not found in ${imagePath}\n\n` +
+					'help: generate an ISO image using `grubtheme prepare`\n' +
+					'help: specify an existing image using `--iso <path>`\n' +
+					`note: prebuilt images are available at ${homepage}/releases`,
 			);
+
 			process.exit(1);
 		}
 
@@ -91,12 +98,8 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 		log.trace(`writing the final configuration file to ${SESSION_FILE_PATH}`);
 		await configFile.write(content);
 
-		if (Bun.which('grub-script-check')) {
-			log.trace('checking session configuration syntax');
-			await runScriptCheck(SESSION_FILE_PATH);
-		} else {
-			log.debug('skipping GRUB script validation: grub-script-check is unavailable');
-		}
+		log.trace('checking session configuration syntax');
+		await runScriptCheck(SESSION_FILE_PATH);
 
 		log.trace('creating block devices');
 		const blockDevices: BlockDevice[] = [
