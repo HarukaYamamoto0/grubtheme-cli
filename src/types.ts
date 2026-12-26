@@ -6,3 +6,7 @@
  * to be selected automatically.
  */
 export type VideoResolution = `${number}x${number}` | 'auto';
+
+export type Accelerators = 'hvf' | 'mshv' | 'kvm' | 'nvmm' | 'tcg' | 'whpx' | 'xen';
+export type DisplayBackends =
+	'default' | 'none' | 'gtk' | 'sdl' | 'egl-headless' | 'curses' | 'cocoa' | 'spice-app' | 'dbus';

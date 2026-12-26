@@ -7,21 +7,26 @@
       <w>bootável</w>
       <w>bunx</w>
       <w>chardev</w>
+      <w>dbus</w>
       <w>gfxmenu</w>
       <w>gfxmode</w>
       <w>gfxterm</w>
       <w>grubtheme</w>
       <w>harukadev</w>
       <w>jiti</w>
+      <w>linux</w>
       <w>linuxmint</w>
       <w>loadfont</w>
       <w>losetup</w>
       <w>menuentry</w>
       <w>mkrescue</w>
       <w>msdos</w>
+      <w>mshv</w>
+      <w>nvmm</w>
       <w>stardew</w>
       <w>ventoy</w>
       <w>vvfat</w>
+      <w>whpx</w>
     </words>
   </dictionary>
 </component>

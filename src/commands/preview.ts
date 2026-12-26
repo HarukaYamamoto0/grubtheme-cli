@@ -1,7 +1,6 @@
 import { program } from 'commander';
 import { expandPath } from '../helpers/expandPath';
 import type { VideoResolution } from '../types';
-import { type BlockDevice, runQemu } from '../core/runners/runQemu';
 import { SESSION_FOLDER_PATH, SESSION_FILE_PATH, DEFAULT_ISO_PATH, DEFAULT_SERIAL_OUTPUT_PATH } from '../constants';
 import { Logger } from '../structures/Logger';
 import { stdoutWrite } from '../helpers/iolog';
@@ -9,6 +8,8 @@ import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
 import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { changeResolution } from '../helpers/grub-config-file';
 import { runScriptCheck } from '../core/runners/runScriptCheck';
+import { type BlockDevice } from '../core/buildQemuCommand';
+import { runQemu } from '../core/runners/runQemu';
 
 export const previewCommand = program
 	.command('preview')
