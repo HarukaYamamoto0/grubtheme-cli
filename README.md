@@ -17,19 +17,21 @@ Rather than emulating or reimplementing GRUB's graphical interface, `grubtheme` 
 that boots directly into GRUB itself. This allows you to test themes using GRUB's actual rendering engine without
 booting a full operating system or modifying the bootloader installed on your host machine.
 
-- [Features](#features)
-- [Installation](#installation)
-    - [System Dependencies](#system-dependencies)
-        - [Windows](#windows)
-- [Quick Start](#quick-start)
-    - [1. Prepare the ISO image](#1-prepare-the-iso-image)
-    - [2. Preview a theme](#2-preview-a-theme)
-- [Help Command](#help-command)
-- [How It Works](#how-it-works)
-- [Known Issues](#known-issues)
-    - [`unaligned pointer`](#unaligned-pointer)
-- [Contributing](#contributing)
-- [License](#license)
+* [Features](#features)
+* [Installation](#installation)
+    * [System Dependencies](#system-dependencies)
+        * [Windows](#windows)
+            * [Hardware Acceleration (Recommended)](#hardware-acceleration-recommended)
+            * [ISO Image](#iso-image)
+* [Quick Start](#quick-start)
+    * [1. Prepare the ISO image](#1-prepare-the-iso-image)
+    * [2. Preview a theme](#2-preview-a-theme)
+* [Help Command](#help-command)
+* [How It Works](#how-it-works)
+* [Known Issues](#known-issues)
+    * [`unaligned pointer`](#unaligned-pointer)
+* [Contributing](#contributing)
+* [License](#license)
 
 ## Features
 
@@ -95,6 +97,23 @@ If `grub-script-check` is available, it can also be used to validate GRUB config
 Download and install QEMU using one of the Windows installers listed on
 the [official QEMU website](https://www.qemu.org/download/).
 Make sure the QEMU installation directory, typically `C:\Program Files\qemu`, is included in your `PATH`.
+
+##### Hardware Acceleration (Recommended)
+
+For better performance, it is recommended to enable the **Windows Hypervisor Platform (WHP)**,
+which allows QEMU to use hardware acceleration through its WHPX backend.
+
+To enable this feature, open PowerShell as Administrator and run:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All
+```
+
+Restart your computer after enabling the feature.
+
+For more information, see the [QEMU WHPX documentation](https://www.qemu.org/docs/master/system/whpx.html).
+
+##### ISO Image
 
 The `prepare` command requires `grub-mkrescue`, which is not normally available in a standard Windows environment.
 Instead, download a prebuilt ISO image from [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases)
