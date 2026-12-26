@@ -63,13 +63,18 @@ export function buildQemuCommand(options: QEMUOptions): string[] {
 }
 
 /**
- * Returns the default display options string for the specified display backends.
+ * Returns the preferred QEMU display configuration based on
+ * the host platform and available display backends.
  *
- * @param displays - Optional list of available display backends to evaluate.
- * @return The default display options string for the preferred available backend.
+ * @param displays - Display backends supported by QEMU.
+ * @returns The display options string.
  */
-export function getDefaultDisplayOptions(displays?: DisplayBackends[]): string {
-	if (displays?.includes('gtk')) return 'gtk,full-screen=on,zoom-to-fit=on,show-menubar=on,grab-on-hover=on';
-	if (displays?.includes('sdl')) return 'sdl,full-screen=on';
-	else return 'default,full-screen=on';
+export function getDefaultDisplayOptions(displays: readonly DisplayBackends[] = []): string {
+	if (process.platform === 'linux' && displays.includes('gtk'))
+		return 'gtk,full-screen=on,zoom-to-fit=on,show-menubar=on,grab-on-hover=on';
+
+	// SDL showed better startup performance on Windows in local tests.
+	if (displays.includes('sdl')) return 'sdl,full-screen=on';
+
+	return 'default,full-screen=on';
 }
