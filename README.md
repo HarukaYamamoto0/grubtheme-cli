@@ -23,6 +23,7 @@ booting a full operating system or modifying the bootloader installed on your ho
         * [Windows](#windows)
             * [Hardware Acceleration (Recommended)](#hardware-acceleration-recommended)
             * [ISO Image](#iso-image)
+        * [macOS](#macos)
 * [Quick Start](#quick-start)
     * [1. Prepare the ISO image](#1-prepare-the-iso-image)
     * [2. Preview a theme](#2-preview-a-theme)
@@ -30,6 +31,7 @@ booting a full operating system or modifying the bootloader installed on your ho
 * [How It Works](#how-it-works)
 * [Known Issues](#known-issues)
     * [`unaligned pointer`](#unaligned-pointer)
+    * [QEMU crashes when using TCG on Windows](#qemu-crashes-when-using-tcg-on-windows)
 * [Contributing](#contributing)
 * [License](#license)
 
@@ -80,13 +82,13 @@ To generate the bootable ISO image locally, also install:
 sudo apt install grub-common grub-pc-bin xorriso
 ```
 
-| Package              | Purpose                                                                     |
-|----------------------|-----------------------------------------------------------------------------|
-| `qemu-system-x86`    | Provides the QEMU system emulator for x86 systems.                          |
-| `qemu-system-gui`    | Provides graphical display backends for QEMU.                               |
-| `grub-common`        | Provides GRUB utilities, including `grub-mkrescue` and `grub-script-check`. |
-| `grub-pc-bin`        | Provides GRUB boot images and modules for legacy BIOS systems.              |
-| `xorriso`            | Creates the bootable ISO image through `grub-mkrescue`.                     |
+| Package           | Purpose                                                                     |
+|-------------------|-----------------------------------------------------------------------------|
+| `qemu-system-x86` | Provides the QEMU system emulator for x86 systems.                          |
+| `qemu-system-gui` | Provides graphical display backends for QEMU.                               |
+| `grub-common`     | Provides GRUB utilities, including `grub-mkrescue` and `grub-script-check`. |
+| `grub-pc-bin`     | Provides GRUB boot images and modules for legacy BIOS systems.              |
+| `xorriso`         | Creates the bootable ISO image through `grub-mkrescue`.                     |
 
 The `preview` command only requires the QEMU packages when a compatible ISO image is already available.
 The remaining packages are used by the `prepare` command to build the ISO image.
@@ -94,30 +96,50 @@ If `grub-script-check` is available, it can also be used to validate GRUB config
 
 #### Windows
 
-Download and install QEMU using one of the Windows installers listed on
-the [official QEMU website](https://www.qemu.org/download/).
+Download and install QEMU using one of the Windows installers listed on the
+[official QEMU website](https://www.qemu.org/download/).
+
 Make sure the QEMU installation directory, typically `C:\Program Files\qemu`, is included in your `PATH`.
+See [Adding QEMU to PATH on Windows](https://github.com/HarukaYamamoto0/grubtheme-cli/wiki/Adding-QEMU-to-PATH-on-Windows)
+for instructions.
 
 ##### Hardware Acceleration (Recommended)
 
 For better performance, it is recommended to enable the **Windows Hypervisor Platform (WHP)**,
 which allows QEMU to use hardware acceleration through its WHPX backend.
 
-To enable this feature, open PowerShell as Administrator and run:
-
-```powershell
-Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All
-```
-
-Restart your computer after enabling the feature.
-
-For more information, see the [QEMU WHPX documentation](https://www.qemu.org/docs/master/system/whpx.html).
+For installation and verification instructions,
+see [Enabling WHPX](https://github.com/HarukaYamamoto0/grubtheme-cli/wiki/Enabling-WHPX).
 
 ##### ISO Image
 
-The `prepare` command requires `grub-mkrescue`, which is not normally available in a standard Windows environment.
+The `prepare` command requires `grub-mkrescue`, which is not normally available on Windows.
+
 Instead, download a prebuilt ISO image from [GitHub Releases](https://github.com/HarukaYamamoto0/grubtheme-cli/releases)
-and pass its path to the `preview` command using the `--iso` option.
+and specify its path when running the `preview` command using the `--iso` option.
+
+For detailed instructions,
+see [Using a Prebuilt ISO Image on Windows](https://github.com/HarukaYamamoto0/grubtheme-cli/wiki/Using-a-Prebuilt-ISO-Image-on-Windows).
+
+#### macOS
+
+> [!NOTE]
+> macOS support is currently experimental and has not been fully tested.
+
+On macOS, the required system dependencies can be installed using [Homebrew](https://brew.sh/):
+
+```shell
+brew install qemu i686-elf-grub xorriso
+```
+
+The `i686-elf-grub` package provides the GRUB utilities required to generate a bootable ISO image. The CLI automatically
+detects their prefixed executable names.
+
+Once the dependencies are installed, you can generate an ISO image using:
+
+```shell
+grubtheme prepare
+```
 
 ## Quick Start
 
@@ -239,6 +261,16 @@ verbose logging and serial output enabled:
 ```shell
 grubtheme preview ./my-theme --verbose --serial ./grub-debug.log
 ```
+
+### QEMU crashes when using TCG on Windows
+
+Certain Windows builds of QEMU may crash during startup when using the TCG accelerator with Control Flow Guard (CFG)
+enabled.
+
+This issue has been reproduced with QEMU 11.2.0.
+
+See [QEMU crashes when using TCG on Windows](https://github.com/HarukaYamamoto0/grubtheme-cli/wiki/QEMU-crashes-when-using-TCG-on-Windows)
+for troubleshooting instructions.
 
 ## Contributing
 

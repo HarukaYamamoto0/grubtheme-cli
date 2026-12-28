@@ -8,9 +8,11 @@ import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
 import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { changeResolution } from '../helpers/grub-config-file';
 import { runScriptCheck } from '../core/runners/runScriptCheck';
-import { homepage } from '../../package.json' with { type: 'json' };
 import type { BlockDevice } from '../core/buildQemuCommand';
 import { runQemu } from '../core/runners/runQemu';
+import { formatMissingIsoError } from '../diagnostics/missing-iso';
+import { formatMissingQemu } from '../diagnostics/missing-qemu';
+import { dirname } from 'node:path';
 
 export const previewCommand = program
 	.command('preview')
@@ -19,7 +21,7 @@ export const previewCommand = program
 	.option('-i, --iso <path>', 'path to a prepared disk image ready for use with QEMU')
 	.option('-c, --config <config>', 'path to a custom grub.cfg file')
 	.option('-r, --resolution <resolution>', 'resolution supported by the QEMU video adapter')
-	.option('-s, --serial <path>', 'path to the QEMU serial output file', DEFAULT_SERIAL_OUTPUT_PATH)
+	.option('-s, --serial <path>', 'path to the QEMU serial output file', DEFAULT_SERIAL_OUTPUT_PATH) // TODO: remove default
 	.option('-v, --verbose', 'enable verbose logging', false)
 	.action(previewCommandAction);
 
@@ -32,11 +34,12 @@ export interface PreviewOptions {
 }
 
 export async function previewCommandAction(path: string, options: PreviewOptions): Promise<void> {
-	if (!Bun.which('qemu-system-x86_64')) {
-		throw new Error('QEMU is not installed');
-	}
-
 	const log = new Logger(`command:${previewCommand.name()}`, options.verbose);
+
+	if (!Bun.which('qemu-system-x86_64')) {
+		log.error(formatMissingQemu());
+		process.exit(1);
+	}
 
 	log.trace('normalizing options');
 	const themeDir = expandPath(path);
@@ -53,13 +56,7 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 
 	try {
 		if (!(await Bun.file(imagePath).exists())) {
-			log.error(
-				`ISO image not found in ${imagePath}\n\n` +
-					'help: generate an ISO image using `grubtheme prepare`\n' +
-					'help: specify an existing image using `--iso <path>`\n' +
-					`note: prebuilt images are available at ${homepage}/releases`,
-			);
-
+			log.error(formatMissingIsoError(imagePath));
 			process.exit(1);
 		}
 
@@ -98,18 +95,22 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 		log.trace(`writing the final configuration file to ${SESSION_FILE_PATH}`);
 		await configFile.write(content);
 
-		log.trace('checking session configuration syntax');
-		await runScriptCheck(SESSION_FILE_PATH);
+		if (Bun.which('grub-script-check')) {
+			log.trace('checking session configuration syntax');
+			await runScriptCheck(SESSION_FILE_PATH);
+		} else {
+			log.debug('skipping GRUB script validation: grub-script-check is unavailable');
+		}
 
 		log.trace('creating block devices');
-		const blockDevices: BlockDevice[] = [
-			{
-				driver: 'vvfat',
-				nodeName: 'theme_disk',
-				directory: themeDir,
-				readOnly: true,
-			},
-		];
+		const blockDevices: BlockDevice[] = [];
+
+		blockDevices.push({
+			driver: 'vvfat',
+			nodeName: 'theme_disk',
+			directory: themeDir,
+			readOnly: true,
+		});
 
 		blockDevices.push({
 			driver: 'vvfat',
@@ -118,14 +119,22 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 			readOnly: true,
 		});
 
+		if (serialOutputPath) {
+			log.debug(`creating directory for serial output file: ${dirname(serialOutputPath)}`);
+			mkdirSync(dirname(serialOutputPath), { recursive: true });
+		}
+
 		log.info('launching QEMU...');
 		stdoutWrite('launching QEMU...');
 
-		await runQemu({
-			image: imagePath,
-			devices: blockDevices,
-			serialOutputPath: serialOutputPath,
-		});
+		await runQemu(
+			{
+				image: imagePath,
+				devices: blockDevices,
+				serialOutputPath: serialOutputPath,
+			},
+			options.verbose,
+		);
 	} finally {
 		log.trace('removing temporary files used by the command');
 		rmSync(SESSION_FOLDER_PATH, { recursive: true, force: true });

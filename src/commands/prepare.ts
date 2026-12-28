@@ -6,9 +6,10 @@ import { createGrubConfigFile } from '../helpers/grub-config-file';
 import { Logger } from '../structures/Logger';
 import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
 import { stdoutWrite } from '../helpers/iolog';
-import { runMkRescue } from '../core/runners/runMkRescue';
+import { grubMkrescueCommand, runMkRescue } from '../core/runners/runMkRescue';
 import { extractGrubModules } from '../helpers/extractGrubModules';
 import { runScriptCheck } from '../core/runners/runScriptCheck';
+import { formatMissingMkRescue } from '../diagnostics/missing-mkrescue';
 
 export const prepareCommand = program
 	.command('prepare')
@@ -25,11 +26,12 @@ export interface PrepareOptions {
 }
 
 export async function prepareCommandAction(options: PrepareOptions): Promise<void> {
-	if (!Bun.which('grub-mkrescue')) {
-		throw new Error('grub-mkrescue is not installed');
-	}
-
 	const log = new Logger(`command:${prepareCommand.name()}`, options.verbose);
+
+	if (!grubMkrescueCommand) {
+		log.error(formatMissingMkRescue());
+		process.exit(1);
+	}
 
 	const sourceDir = normalizeOptionPath(TEMP_ISO_FOLDER, options.source);
 	const outputFile = normalizeOptionPath(DEFAULT_ISO_PATH, options.output);

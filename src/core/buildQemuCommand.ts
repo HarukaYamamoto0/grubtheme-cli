@@ -1,5 +1,6 @@
-import type { Accelerators, DisplayBackends } from '../types';
+import type { AcceleratorBackend, DisplayBackend } from '../types';
 import { sortByPriority } from '../helpers/sortByPriority';
+import { getDefaultDisplayOptions } from '../helpers/getDefaultDisplayOptions';
 
 export type BlockDeviceDriver = 'vvfat';
 
@@ -13,17 +14,17 @@ export interface BlockDevice {
 export interface QEMUOptions {
 	image: string;
 	memory?: string;
-	displays?: DisplayBackends[];
+	displays?: DisplayBackend[];
 	devices?: BlockDevice[];
 	serialOutputPath?: string;
-	accelerators?: Accelerators[];
+	accelerators?: AcceleratorBackend[];
 }
 
 export function buildQemuCommand(options: QEMUOptions): string[] {
 	const args: string[] = ['qemu-system-x86_64'];
 
 	// CPU acceleration
-	const acceleratorsPriority: Accelerators[] = ['kvm', 'whpx', 'hvf', 'tcg'];
+	const acceleratorsPriority: AcceleratorBackend[] = ['kvm', 'whpx', 'hvf', 'tcg'];
 	options.accelerators = options.accelerators ?? ['tcg'];
 
 	for (const accelerator of sortByPriority(options.accelerators, acceleratorsPriority)) {
@@ -60,21 +61,4 @@ export function buildQemuCommand(options: QEMUOptions): string[] {
 	}
 
 	return args;
-}
-
-/**
- * Returns the preferred QEMU display configuration based on
- * the host platform and available display backends.
- *
- * @param displays - Display backends supported by QEMU.
- * @returns The display options string.
- */
-export function getDefaultDisplayOptions(displays: readonly DisplayBackends[] = []): string {
-	if (process.platform === 'linux' && displays.includes('gtk'))
-		return 'gtk,full-screen=on,zoom-to-fit=on,show-menubar=on,grab-on-hover=on';
-
-	// SDL showed better startup performance on Windows in local tests.
-	if (displays.includes('sdl')) return 'sdl,full-screen=on';
-
-	return 'default,full-screen=on';
 }
