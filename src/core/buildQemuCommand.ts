@@ -63,7 +63,7 @@ export function buildQemuCommand(options: QEMUOptions): string[] {
 	args.push('-boot', 'order=d');
 
 	// Serial output
-	if (options.serialOutputPath) args.push('-serial', `file:${options.serialOutputPath}`);
+	args.push('-serial', options.serialOutputPath ? `file:${options.serialOutputPath}` : 'null');
 
 	// Block devices
 	for (const device of options.devices ?? []) {

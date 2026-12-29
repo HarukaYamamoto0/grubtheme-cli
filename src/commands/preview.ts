@@ -5,7 +5,6 @@ import {
 	SESSION_FOLDER_PATH,
 	SESSION_FILE_PATH,
 	DEFAULT_ISO_PATH,
-	DEFAULT_SERIAL_OUTPUT_PATH,
 	QEMU_CAPABILITIES_PATH,
 	QEMU_CAPABILITIES_SCHEMA_VERSION,
 } from '../constants';
@@ -15,7 +14,7 @@ import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
 import { cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { changeResolution } from '../helpers/grub-config-file';
 import { runScriptCheck } from '../core/runners/runScriptCheck';
-import type { BlockDevice } from '../core/buildQemuCommand';
+import type { BlockDevice, QEMUOptions } from '../core/buildQemuCommand';
 import { runQemu } from '../core/runners/runQemu';
 import { formatMissingIsoError } from '../diagnostics/missing-iso';
 import { formatMissingQemu } from '../diagnostics/missing-qemu';
@@ -33,7 +32,7 @@ export const previewCommand = program
 	.option('-i, --iso <path>', 'path to a prepared disk image ready for use with QEMU')
 	.option('-c, --config <config>', 'path to a custom grub.cfg file')
 	.option('-r, --resolution <resolution>', 'resolution supported by the QEMU video adapter')
-	.option('-s, --serial <path>', 'path to the QEMU serial output file', DEFAULT_SERIAL_OUTPUT_PATH) // TODO: remove default
+	.option('-s, --serial <path>', 'path to the QEMU serial output file')
 	.option('-v, --verbose', 'enable verbose logging', false)
 	.action(previewCommandAction);
 
@@ -41,7 +40,7 @@ export interface PreviewOptions {
 	iso?: string;
 	config?: string;
 	resolution?: VideoResolution;
-	serial: string;
+	serial?: string;
 	verbose: false;
 }
 
@@ -58,13 +57,13 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 	const imagePath = normalizeOptionPath(DEFAULT_ISO_PATH, options.iso);
 	const config = options.config ? expandPath(options.config) : undefined;
 	const resolution = options.resolution;
-	const serialOutputPath = normalizeOptionPath(DEFAULT_SERIAL_OUTPUT_PATH, options.serial);
+	const serialOutputPath = options.serial ? expandPath(options.serial) : undefined;
 
-	log.debug(`resolved theme dir ${themeDir}`);
-	log.debug(`resolved image path ${imagePath}`);
-	log.debug(`resolved config ${config}`);
-	log.debug(`resolved resolution ${resolution}`);
-	log.debug(`resolved serial output path ${serialOutputPath}`);
+	log.debug(`resolved theme dir: ${themeDir}`);
+	log.debug(`resolved image path: ${imagePath}`);
+	log.debug(`resolved config: ${config}`);
+	log.debug(`resolved resolution: ${resolution}`);
+	log.debug(`resolved serial output path: ${serialOutputPath}`);
 
 	try {
 		log.trace(`checking for theme.txt in ${themeDir}`);
@@ -170,16 +169,16 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 		log.info('launching QEMU...');
 		stdoutWrite('launching QEMU...');
 
-		await runQemu(
-			{
-				image: imagePath,
-				devices: blockDevices,
-				serialOutputPath: serialOutputPath,
-				displays: capabilitiesCache.displayBackends,
-				accelerators: capabilitiesCache.accelerators,
-			},
-			options.verbose,
-		);
+		const qemuOptions: QEMUOptions = {
+			image: imagePath,
+			devices: blockDevices,
+			displays: capabilitiesCache.displayBackends,
+			accelerators: capabilitiesCache.accelerators,
+		};
+
+		if (serialOutputPath) qemuOptions.serialOutputPath = serialOutputPath;
+
+		await runQemu(qemuOptions, options.verbose);
 	} finally {
 		log.trace('removing temporary files used by the command');
 		rmSync(SESSION_FOLDER_PATH, { recursive: true, force: true });
