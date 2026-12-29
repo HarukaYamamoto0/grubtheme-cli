@@ -47,11 +47,16 @@ export async function buildQemuCommand(options: QEMUOptions): Promise<string[]> 
 	}
 
 	// Hardware configuration
+	args.push('-machine', 'pc,usb=off,vmport=off');
 	args.push('-smp', '1'); // GRUB does not benefit from multiple cores
 	args.push('-m', options.memory ?? '256M'); // he doesn't need more than that
-	args.push('-nic', 'none'); // removes the virtual network interface
-	args.push('-parallel', 'none'); // disables the parallel port
-	args.push('-monitor', 'none'); // disables the QEMU HMP monitor
+
+	// Disable automatically created devices
+	args.push('-nodefaults');
+	args.push('-no-user-config');
+
+	// Virtual graphics adapter
+	args.push('-vga', 'std');
 
 	// Display configuration
 	if (!options.displays) {
