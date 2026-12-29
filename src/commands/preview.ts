@@ -1,7 +1,14 @@
 import { program } from 'commander';
 import { expandPath } from '../helpers/expandPath';
 import type { VideoResolution } from '../types';
-import { SESSION_FOLDER_PATH, SESSION_FILE_PATH, DEFAULT_ISO_PATH, DEFAULT_SERIAL_OUTPUT_PATH } from '../constants';
+import {
+	SESSION_FOLDER_PATH,
+	SESSION_FILE_PATH,
+	DEFAULT_ISO_PATH,
+	DEFAULT_SERIAL_OUTPUT_PATH,
+	QEMU_CAPABILITIES_PATH,
+	QEMU_CAPABILITIES_SCHEMA_VERSION,
+} from '../constants';
 import { Logger } from '../structures/Logger';
 import { stdoutWrite } from '../helpers/iolog';
 import { normalizeOptionPath } from '../helpers/normalizeOptionPath';
@@ -12,7 +19,10 @@ import type { BlockDevice } from '../core/buildQemuCommand';
 import { runQemu } from '../core/runners/runQemu';
 import { formatMissingIsoError } from '../diagnostics/missing-iso';
 import { formatMissingQemu } from '../diagnostics/missing-qemu';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
+import { readQEMUCapabilitiesCache, writeQEMUCapabilitiesCache } from '../structures/QEMUCapabilitiesCache';
+import { getAvailableDisplayBackends } from '../core/runners/getAvailableDisplayBackends';
+import { getAvailableAccelerators } from '../core/runners/getAvailableAccelerators';
 
 export const previewCommand = program
 	.command('preview')
@@ -55,6 +65,12 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 	log.debug(`resolved serial output path ${serialOutputPath}`);
 
 	try {
+		log.trace(`checking for theme.txt in ${themeDir}`);
+		if (!(await Bun.file(join(themeDir, 'theme.txt')).exists())) {
+			log.error(`theme.txt not found in ${themeDir}`);
+			process.exit(1);
+		}
+
 		if (!(await Bun.file(imagePath).exists())) {
 			log.error(formatMissingIsoError(imagePath));
 			process.exit(1);
@@ -124,6 +140,27 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 			mkdirSync(dirname(serialOutputPath), { recursive: true });
 		}
 
+		log.trace(`reading QEMU capabilities cache from ${QEMU_CAPABILITIES_PATH}`);
+		let capabilitiesCache = await readQEMUCapabilitiesCache();
+
+		if (!capabilitiesCache) {
+			log.trace('QEMU capabilities cache is missing or unreadable. Querying capabilities directly from QEMU');
+			const availableDisplayBackends = await getAvailableDisplayBackends();
+			const availableAccelerators = await getAvailableAccelerators();
+
+			log.debug(`available display backends: ${availableDisplayBackends.join(', ')}`);
+			log.debug(`available accelerators: ${availableAccelerators.join(', ')}`);
+
+			capabilitiesCache = {
+				schemaVersion: QEMU_CAPABILITIES_SCHEMA_VERSION,
+				accelerators: availableAccelerators,
+				displayBackends: availableDisplayBackends,
+			};
+
+			log.trace(`writing QEMU capabilities cache to ${QEMU_CAPABILITIES_PATH}`);
+			await writeQEMUCapabilitiesCache(capabilitiesCache);
+		}
+
 		log.info('launching QEMU...');
 		stdoutWrite('launching QEMU...');
 
@@ -132,6 +169,8 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 				image: imagePath,
 				devices: blockDevices,
 				serialOutputPath: serialOutputPath,
+				displays: capabilitiesCache.displayBackends,
+				accelerators: capabilitiesCache.accelerators,
 			},
 			options.verbose,
 		);

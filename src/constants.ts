@@ -24,6 +24,8 @@ export const DEFAULT_ISO_PATH = join(DATA_DIR, 'grubtheme-preview.iso');
 export const SESSION_FOLDER_PATH = join(CACHE_DIR, 'session-dir');
 export const SESSION_FILE_PATH = join(SESSION_FOLDER_PATH, 'session.cfg');
 
+export const QEMU_CAPABILITIES_PATH = join(CACHE_DIR, 'qemu-capabilities.json');
+
 export const DEFAULT_SERIAL_OUTPUT_PATH = join(LOG_DIR, 'qemu-serial.log');
 
 // URLs
@@ -33,3 +35,5 @@ export const RELEASES_URL = homepage + '/releases';
 export const WIKI_URL = homepage + '/wiki/';
 export const QEMU_PATH_SETUP_WIKI_URL = WIKI_URL + 'Adding-QEMU-to-PATH-on-Windows';
 export const PREBUILT_ISO_SETUP_WIKI_URL = WIKI_URL + 'Using-a-Prebuilt-ISO-Image-on-Windows';
+
+export const QEMU_CAPABILITIES_SCHEMA_VERSION = 1;

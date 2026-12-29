@@ -1,8 +1,5 @@
 import type { AcceleratorBackend, DisplayBackend } from '../types';
-import { sortByPriority } from '../helpers/sortByPriority';
 import { getDefaultDisplayOptions } from '../helpers/getDefaultDisplayOptions';
-import { getAvailableDisplayBackends } from './runners/getAvailableDisplayBackends';
-import { getAvailableAccelerators } from './runners/getAvailableAccelerators';
 
 export type BlockDeviceDriver = 'vvfat';
 
@@ -16,35 +13,29 @@ export interface BlockDevice {
 export interface QEMUOptions {
 	image: string;
 	memory?: string;
-	displays?: DisplayBackend[];
+	displays: DisplayBackend[];
 	devices?: BlockDevice[];
 	serialOutputPath?: string;
-	accelerators?: AcceleratorBackend[];
+	accelerators: AcceleratorBackend[];
 }
 
 /**
  * Builds the command-line arguments used to launch a QEMU x86_64 virtual machine.
  *
- * Detects and applies available accelerator and display backends when they are not
- * provided in the options, configures minimal hardware suitable for booting the
- * supplied image, disables unused interfaces, attaches optional serial output, and
- * adds any configured virtio block devices.
+ * The generated command configures a minimal machine intended to boot from the
+ * provided CD-ROM image, with default hardware, display, CPU acceleration,
+ * optional serial output, and optional virtio block devices.
  *
- * @param options QEMU configuration options used to construct the command.
- * @return A promise that resolves to the QEMU executable name followed by its command-line arguments.
+ * If no accelerators are provided, the accelerator list is updated to use TCG.
+ *
+ * @param options QEMU launch options, including the boot image, memory size,
+ * accelerators, display configuration, optional serial output path, and optional
+ * block devices.
+ * @return An array of command-line arguments beginning with the QEMU executable
+ * name and followed by all generated options.
  */
-export async function buildQemuCommand(options: QEMUOptions): Promise<string[]> {
+export function buildQemuCommand(options: QEMUOptions): string[] {
 	const args: string[] = ['qemu-system-x86_64'];
-
-	// CPU acceleration
-	const acceleratorsPriority: AcceleratorBackend[] = ['kvm', 'whpx', 'hvf', 'tcg'];
-
-	// eslint-disable-next-line require-atomic-updates
-	options.accelerators = options.accelerators ?? (await getAvailableAccelerators());
-
-	for (const accelerator of sortByPriority(options.accelerators, acceleratorsPriority)) {
-		args.push('-accel', accelerator);
-	}
 
 	// Hardware configuration
 	args.push('-machine', 'pc,usb=off,vmport=off');
@@ -58,13 +49,14 @@ export async function buildQemuCommand(options: QEMUOptions): Promise<string[]> 
 	// Virtual graphics adapter
 	args.push('-vga', 'std');
 
-	// Display configuration
-	if (!options.displays) {
-		const displays = await getAvailableDisplayBackends();
-		args.push('-display', getDefaultDisplayOptions(displays));
-		// eslint-disable-next-line require-atomic-updates
-		options.displays = displays;
+	// CPU configuration
+	if (options.accelerators.length <= 0) options.accelerators = ['tcg'];
+	for (const accelerator of options.accelerators) {
+		args.push('-accel', accelerator);
 	}
+
+	// Display configuration
+	args.push('-display', getDefaultDisplayOptions(options.displays));
 
 	// Boot configuration
 	args.push('-cdrom', options.image);
