@@ -51,3 +51,6 @@ test.ts
 grub-test.img
 preview.img
 iso/
+
+# Scratch files
+scratch*.*
