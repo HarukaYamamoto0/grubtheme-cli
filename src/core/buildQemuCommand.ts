@@ -1,6 +1,8 @@
 import type { AcceleratorBackend, DisplayBackend } from '../types';
 import { sortByPriority } from '../helpers/sortByPriority';
 import { getDefaultDisplayOptions } from '../helpers/getDefaultDisplayOptions';
+import { getAvailableDisplayBackends } from './runners/getAvailableDisplayBackends';
+import { getAvailableAccelerators } from './runners/getAvailableAccelerators';
 
 export type BlockDeviceDriver = 'vvfat';
 
@@ -20,12 +22,25 @@ export interface QEMUOptions {
 	accelerators?: AcceleratorBackend[];
 }
 
-export function buildQemuCommand(options: QEMUOptions): string[] {
+/**
+ * Builds the command-line arguments used to launch a QEMU x86_64 virtual machine.
+ *
+ * Detects and applies available accelerator and display backends when they are not
+ * provided in the options, configures minimal hardware suitable for booting the
+ * supplied image, disables unused interfaces, attaches optional serial output, and
+ * adds any configured virtio block devices.
+ *
+ * @param options QEMU configuration options used to construct the command.
+ * @return A promise that resolves to the QEMU executable name followed by its command-line arguments.
+ */
+export async function buildQemuCommand(options: QEMUOptions): Promise<string[]> {
 	const args: string[] = ['qemu-system-x86_64'];
 
 	// CPU acceleration
 	const acceleratorsPriority: AcceleratorBackend[] = ['kvm', 'whpx', 'hvf', 'tcg'];
-	options.accelerators = options.accelerators ?? ['tcg'];
+
+	// eslint-disable-next-line require-atomic-updates
+	options.accelerators = options.accelerators ?? (await getAvailableAccelerators());
 
 	for (const accelerator of sortByPriority(options.accelerators, acceleratorsPriority)) {
 		args.push('-accel', accelerator);
@@ -39,7 +54,12 @@ export function buildQemuCommand(options: QEMUOptions): string[] {
 	args.push('-monitor', 'none'); // disables the QEMU HMP monitor
 
 	// Display configuration
-	args.push('-display', getDefaultDisplayOptions(options.displays));
+	if (!options.displays) {
+		const displays = await getAvailableDisplayBackends();
+		args.push('-display', getDefaultDisplayOptions(displays));
+		// eslint-disable-next-line require-atomic-updates
+		options.displays = displays;
+	}
 
 	// Boot configuration
 	args.push('-cdrom', options.image);

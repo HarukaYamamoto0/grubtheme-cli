@@ -1,6 +1,7 @@
 import { type ILogger, LogLevel } from '../core/ILogger';
 import { stderrWrite } from '../helpers/iolog';
 
+// TODO: Allow configuring the log level.
 export class Logger implements ILogger {
 	constructor(
 		private readonly namespace: string,

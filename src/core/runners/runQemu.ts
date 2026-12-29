@@ -1,30 +1,13 @@
 import { shell } from '../shell';
 import { buildQemuCommand, type QEMUOptions } from '../buildQemuCommand';
-import { getAvailableDisplayBackends } from './getAvailableDisplayBackends';
-import { getAvailableAccelerators } from './getAvailableAccelerators';
 import { Logger } from '../../structures/Logger';
 
 export async function runQemu(options: QEMUOptions, verbose = false): Promise<void> {
 	const log = new Logger(`runner:runQemu`, verbose);
 
-	const qemuOptions: QEMUOptions = { ...options };
+	const args = await buildQemuCommand(options);
 
-	// TODO: perhaps move the backend discovery to the preview command or to the buildQemuCommand function
-
-	if (!options.displays) {
-		const displays = await getAvailableDisplayBackends();
-		log.debug('no display backend selected. Using available display backends: ' + displays.join(', '));
-		qemuOptions.displays = displays;
-	}
-
-	if (!options.accelerators) {
-		const accelerators = await getAvailableAccelerators();
-		log.debug('no accelerator selected. Using available accelerator backends: ' + accelerators.join(', '));
-		qemuOptions.accelerators = accelerators;
-	}
-
-	const args = buildQemuCommand(qemuOptions);
-
+	// This log is primarily for debugging, avoiding the need to add logging to the function that builds the command.
 	log.debug(`launching QEMU with the following command: ${args.join(' ')}`);
 	await shell(args);
 }
