@@ -35,5 +35,8 @@ export const RELEASES_URL = homepage + '/releases';
 export const WIKI_URL = homepage + '/wiki/';
 export const QEMU_PATH_SETUP_WIKI_URL = WIKI_URL + 'Adding-QEMU-to-PATH-on-Windows';
 export const PREBUILT_ISO_SETUP_WIKI_URL = WIKI_URL + 'Using-a-Prebuilt-ISO-Image-on-Windows';
+export const ENABLE_WHPX_WIKI_URL = WIKI_URL + 'Enabling-WHPX';
+export const ENABLE_KVM_WIKI_URL = WIKI_URL + 'Enabling-KVM';
+export const HARDWARE_ACCELERATION_ON_MACOS_WIKI_URL = WIKI_URL + 'Hardware-Acceleration-on-macOS';
 
 export const QEMU_CAPABILITIES_SCHEMA_VERSION = 1;

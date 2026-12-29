@@ -124,7 +124,7 @@ see [Using a Prebuilt ISO Image on Windows](https://github.com/HarukaYamamoto0/g
 #### macOS
 
 > [!NOTE]
-> macOS support is currently experimental and has not been fully tested.
+> macOS support is experimental and provided on a best-effort basis. Linux and Windows are the primary supported platforms.
 
 On macOS, the required system dependencies can be installed using [Homebrew](https://brew.sh/):
 

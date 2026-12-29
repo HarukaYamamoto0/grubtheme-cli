@@ -23,6 +23,8 @@ import { dirname, join } from 'node:path';
 import { readQEMUCapabilitiesCache, writeQEMUCapabilitiesCache } from '../structures/QEMUCapabilitiesCache';
 import { getAvailableDisplayBackends } from '../core/runners/getAvailableDisplayBackends';
 import { getAvailableAccelerators } from '../core/runners/getAvailableAccelerators';
+import { isHardwareAccelerationAvailable } from '../helpers/isHardwareAccelerationAvailable';
+import { warnHardwareAccelerationUnavailable } from '../diagnostics/warnHardwareAccelerationUnavailable';
 
 export const previewCommand = program
 	.command('preview')
@@ -74,6 +76,10 @@ export async function previewCommandAction(path: string, options: PreviewOptions
 		if (!(await Bun.file(imagePath).exists())) {
 			log.error(formatMissingIsoError(imagePath));
 			process.exit(1);
+		}
+
+		if (!(await isHardwareAccelerationAvailable())) {
+			log.warn(warnHardwareAccelerationUnavailable());
 		}
 
 		log.trace(`creating a session directory at ${SESSION_FOLDER_PATH}`);
